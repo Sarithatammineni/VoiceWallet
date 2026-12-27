@@ -1,3 +1,4 @@
+
 # VoiceWallet — voice expense diary
 
 SpendSay is a mobile-first, installable expense diary for India. You say what you spent,
@@ -303,3 +304,7 @@ Errors use `{ "error": { "code": "…", "message": "…", "problems"?: [] } }`.
 - The language setting affects spoken follow-up questions and the user's stored preference;
   the UI itself stays in English (as scoped for the hackathon).
 - This demo reads CSV statements you upload; it does not connect to banks or sync accounts.
+=======
+# VoiceWallet
+Voice Wallet is an app that records your spending when you say it out loud, then checks it against your bank transactions to catch what you forgot. 
+
