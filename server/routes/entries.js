@@ -372,9 +372,18 @@ export function entriesRouter(db) {
 
     const budgetPaise = db.prepare('SELECT monthly_budget_paise FROM users WHERE id = ?').get(userId)?.monthly_budget_paise || 0;
 
+    const previousMonth = shiftMonth(month, -1);
+    const prevRow = db
+      .prepare(
+        'SELECT COUNT(*) AS count, COALESCE(SUM(amount_paise), 0) AS total FROM entries WHERE user_id = ? AND substr(spent_on, 1, 7) = ?'
+      )
+      .get(userId, previousMonth);
+
     res.json({
       month,
-      previousMonth: shiftMonth(month, -1),
+      previousMonth,
+      previousMonthTotal: prevRow.total / 100,
+      previousMonthCount: prevRow.count,
       nextMonth: shiftMonth(month, 1),
       currentMonth: monthKey(today),
       total: totalPaise / 100,

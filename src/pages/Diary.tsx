@@ -140,13 +140,38 @@ export default function Diary() {
 
   const confirmDelete = async () => {
     if (!deleting || deleteBusy) return;
+    const removed = deleting;
     setDeleteBusy(true);
     try {
-      await api<{ ok: boolean }>(`/api/entries/${deleting.id}`, { method: 'DELETE' });
+      await api<{ ok: boolean }>(`/api/entries/${removed.id}`, { method: 'DELETE' });
       setDeleting(null);
       notifyDataChanged();
       setReloadTick((t) => t + 1);
-      toast('Entry deleted from your diary.', 'success');
+      toast('Entry deleted from your diary.', 'success', {
+        label: 'Undo',
+        onClick: () => {
+          void api<{ entries: Entry[] }>('/api/entries', {
+            json: {
+              entries: [
+                {
+                  amount: removed.amount,
+                  category: removed.category,
+                  merchant: removed.merchant,
+                  date: removed.date,
+                  payment_method: removed.payment_method,
+                  source: removed.source,
+                },
+              ],
+            },
+          })
+            .then(() => {
+              notifyDataChanged();
+              setReloadTick((t) => t + 1);
+              toast('Entry restored to your diary.', 'success');
+            })
+            .catch((err) => toast(errorMessage(err), 'error'));
+        },
+      });
     } catch (err) {
       toast(errorMessage(err), 'error');
     } finally {

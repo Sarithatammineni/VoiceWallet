@@ -105,6 +105,8 @@ export interface InsightsData {
   currentMonth: string;
   total: number;
   count: number;
+  previousMonthTotal: number;
+  previousMonthCount: number;
   byCategory: InsightsCategory[];
   topSpends: Entry[];
   budget: {

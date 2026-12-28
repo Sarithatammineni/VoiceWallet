@@ -1,5 +1,5 @@
 /* SpendSay service worker: app shell only. API calls are never cached. */
-const VERSION = 'spendsay-shell-v2';
+const VERSION = 'spendsay-shell-v3';
 const SHELL = [
   '/',
   '/index.html',

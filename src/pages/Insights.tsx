@@ -125,6 +125,8 @@ export default function Insights() {
                 : `${data.count} confirmed ${data.count === 1 ? 'entry' : 'entries'} in your diary.`}
             </p>
 
+            <MonthCompare data={data} />
+
             <div className="budget-block">
               {data.budget.isSet ? (
                 <>
@@ -247,6 +249,28 @@ function colorFor(category: string, list: InsightsCategory[]): string {
 
 function iconFor(category: string, list: InsightsCategory[]): string {
   return list.find((c) => c.category === category)?.icon || 'shapes';
+}
+
+function MonthCompare({ data }: { data: InsightsData }) {
+  const prev = data.previousMonthTotal;
+  if (data.total === 0 && prev === 0) return null;
+  let text: string;
+  if (prev === 0) {
+    text = 'No spends recorded last month.';
+  } else {
+    const diff = data.total - prev;
+    const pct = Math.round((Math.abs(diff) / prev) * 100);
+    if (pct === 0) {
+      text = `About the same as last month (${formatINR(prev)}).`;
+    } else {
+      text = `${formatINR(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than last month (${pct}%). Last month: ${formatINR(prev)}.`;
+    }
+  }
+  return (
+    <p className="insight-compare" role="note">
+      {text}
+    </p>
+  );
 }
 
 function DonutChart({ byCategory, total }: { byCategory: InsightsCategory[]; total: number }) {

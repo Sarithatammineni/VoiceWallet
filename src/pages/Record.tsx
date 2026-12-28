@@ -113,9 +113,11 @@ export default function Record() {
   const { user } = useAuth();
   const language = user?.language || 'en';
   const txnParam = searchParams.get('txn');
+  const typedParam = searchParams.get('typed') === '1';
   const sourceTxnId = txnParam && /^\d+$/.test(txnParam) ? Number(txnParam) : null;
 
-  const [mode, setMode] = useState<Mode>('voice');
+  const [mode, setMode] = useState<Mode>(typedParam ? 'typed' : 'voice');
+  const initialModeRef = useRef<Mode>(mode);
   const [phase, setPhase] = useState<Phase>('starting');
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -178,7 +180,7 @@ export default function Record() {
     mountedRef.current = true;
     // A new note must never show entries from an older, unfinished note.
     if (!sourceTxnId) clearDraft();
-    void startRecording();
+    if (initialModeRef.current === 'voice') void startRecording();
     return () => {
       mountedRef.current = false;
       cancelledRef.current = true;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Check, Coffee, RefreshCw } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, Coffee, Keyboard, RefreshCw, Target } from 'lucide-react';
 import { api, errorMessage } from '../api';
 import { HeroDoodle } from '../components/Art';
 import { EntryRow } from '../components/EntryRow';
@@ -40,6 +40,10 @@ export default function Home() {
   }, [load]);
 
   const missedTotal = summary?.missedCounts.total || 0;
+  const budgetMonthly = summary?.budget.monthly || 0;
+  const budgetSpent = summary?.budget.spent || 0;
+  const budgetPct = budgetMonthly > 0 ? Math.round((budgetSpent / budgetMonthly) * 100) : 0;
+  const budgetLeft = budgetMonthly - budgetSpent;
 
   return (
     <div className="page home-page">
@@ -94,6 +98,37 @@ export default function Home() {
             </div>
           </section>
 
+          {budgetMonthly > 0 && (
+            <button
+              type="button"
+              className="home-budget"
+              onClick={() => navigate('/insights')}
+              aria-label="Open your monthly budget in insights"
+            >
+              <span className="home-budget-head">
+                <span className="home-budget-title">
+                  <Target size={15} aria-hidden /> Monthly budget {formatINR(budgetMonthly)}
+                </span>
+                <strong className={budgetLeft < 0 ? 'over' : ''}>{budgetPct}%</strong>
+              </span>
+              <span
+                className={`budget-track ${budgetLeft < 0 ? 'is-over' : ''}`}
+                role="progressbar"
+                aria-label="Budget used"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(100, budgetPct)}
+              >
+                <span style={{ width: `${Math.min(100, budgetPct)}%` }} />
+              </span>
+              <span className="home-budget-foot">
+                {budgetLeft < 0
+                  ? `Over budget by ${formatINR(Math.abs(budgetLeft))}`
+                  : `${formatINR(budgetLeft)} left this month`}
+              </span>
+            </button>
+          )}
+
           {missedTotal > 0 && (
             <button type="button" className="missed-alert" onClick={() => navigate('/missed')}>
               <span className="missed-alert-icon" aria-hidden>
@@ -125,6 +160,9 @@ export default function Home() {
             <div className="mic-copy">
               <h2>Tap and tell</h2>
               <p>Try “120 on auto and 80 on chai”</p>
+              <button type="button" className="home-type-link" onClick={() => navigate('/record?typed=1')}>
+                <Keyboard size={15} aria-hidden /> Type instead
+              </button>
             </div>
           </section>
 
